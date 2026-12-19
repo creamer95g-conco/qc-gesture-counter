@@ -8,49 +8,55 @@
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a303a;--ink:#f2f4f7;--mute:#9aa4b2;--ok:#00a05a;--ng:#e6261f;--acc:#ffb400}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:8px;padding:10px 14px}
-header h1{font-size:17px;margin:0;flex:1}
-.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+/* 화면 고정 레이아웃: 카메라가 남는 공간을 모두 차지하고, 기록이 늘어나도 크기가 변하지 않음 */
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px}
+header h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .pill.live{color:#fff;background:var(--ok);border-color:var(--ok)}
-#stage{position:relative;margin:0 14px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:52vh;width:auto}
+#stage{flex:1 1 auto;min-height:0;position:relative;margin:0 8px;border-radius:16px;overflow:hidden;background:#000}
 video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mirror{transform:scaleX(-1)}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
-#hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);border-radius:12px;padding:8px 12px}
+#hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.6);border-radius:12px;padding:8px 12px}
 #hudTxt{flex:1;font-size:15px}
-#bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);flex:0 0 90px;overflow:hidden}
+#bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);flex:0 0 80px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--acc)}
-#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:#0b0d11}
-#start p{color:var(--mute);margin:0;font-size:14px}
-button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+#dbg{position:absolute;left:8px;top:8px;font:12px/1.4 ui-monospace,monospace;background:rgba(0,0,0,.6);border-radius:8px;padding:6px 8px;white-space:pre;display:none}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#0b0d11}
+#start p{color:var(--mute);margin:0;font-size:15px}
+.legend{display:grid;grid-template-columns:repeat(3,auto);gap:6px 16px;font-size:15px}
+.legend span{font-size:28px;display:block}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:0 12px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .primary{background:var(--acc);color:#111;font-weight:700;font-size:17px;padding:0 26px}
 .ghost{background:var(--panel);border:1px solid var(--line)}
-#counts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px 0}
-.card{border-radius:14px;padding:10px 14px;background:var(--panel);border:1px solid var(--line)}
-.card b{display:block;font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}
-.card span{font-size:14px;color:var(--mute)}
+.icon{min-width:44px;padding:0 10px;background:var(--panel);border:1px solid var(--line)}
+#counts{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 8px 0}
+.card{border-radius:12px;padding:4px 8px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.card b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.card span{font-size:12px;color:var(--mute)}
 .ok b{color:var(--ok)}.ng b{color:var(--ng)}
-#stats{display:flex;justify-content:space-between;gap:8px;padding:10px 14px 0;font-size:14px;color:var(--mute)}
-#stats strong{color:var(--ink);font-variant-numeric:tabular-nums}
-#actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px}
-#actions button{font-size:14px;padding:0 6px}
+#actions{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px}
+#actions button{font-size:14px;padding:0 4px}
 .mOk{background:rgba(0,160,90,.18);border:1px solid var(--ok)}
 .mNg{background:rgba(230,38,31,.18);border:1px solid var(--ng)}
-details{margin:0 14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-summary{padding:12px 14px;cursor:pointer;font-weight:600}
-.body{padding:0 14px 14px}
-label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+/* 기록·설정은 아래에서 올라오는 패널: 카메라 영역을 밀어내지 않음 */
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:75dvh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;z-index:5}
+.sheet.open{transform:none}
+.sheet h2{font-size:17px;margin:0;flex:1}
+.sheetHead{display:flex;align-items:center;gap:8px;position:sticky;top:-6px;background:var(--panel);padding:8px 0}
+label{display:block;font-size:14px;color:var(--mute);margin-top:12px}
 input,select{font:inherit;font-size:16px;width:100%;margin-top:4px;background:#0b0d11;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
 input[type=range]{padding:0}
-#log{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;font-size:14px}
-#log li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+input[type=checkbox]{width:auto;margin-right:8px;transform:scale(1.3)}
+#log{list-style:none;margin:0;padding:0;font-size:14px}
+#log li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .tOk{color:var(--ok);font-weight:700}.tNg{color:var(--ng);font-weight:700}
 .hint{font-size:13px;color:var(--mute)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
-#modal div{background:var(--panel);border-radius:16px;padding:18px;max-width:340px;width:100%}
+#modal>div{background:var(--panel);border-radius:16px;padding:18px;max-width:340px;width:100%}
 #modal p{margin:0 0 14px}
 #modal footer{display:flex;gap:8px;justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -60,135 +66,159 @@ input[type=range]{padding:0}
 <header>
   <h1>품질검사 제스처 카운터</h1>
   <span id="status" class="pill">대기</span>
+  <button class="icon" id="flip" aria-label="카메라 전환">⟲ 전환</button>
 </header>
 
 <div id="stage">
   <video id="video" playsinline muted></video>
   <canvas id="canvas"></canvas>
   <div id="flash"></div>
-  <div id="hud"><span id="hudTxt">👍 정상 · 👎 불량 · ✌️ 취소</span><div id="bar"><i id="barFill"></i></div></div>
+  <div id="dbg"></div>
+  <div id="hud"><span id="hudTxt">👌 정상 · ✊ 불량 · 🖐 취소</span><div id="bar"><i id="barFill"></i></div></div>
   <div id="start">
+    <div class="legend">
+      <div><span>👌</span>정상</div><div><span>✊</span>불량</div><div><span>🖐</span>취소</div>
+    </div>
     <button id="btnStart" class="primary">카메라 시작</button>
-    <p id="startMsg">엄지를 위로 들면 <b style="color:var(--ok)">정상</b>, 아래로 내리면 <b style="color:var(--ng)">불량</b>으로 카운트됩니다.<br>✌️ 브이를 1초 이상 유지하면 <b style="color:var(--acc)">방금 기록이 취소</b>됩니다.<br>처음 실행 시 인식 모델(약 8MB)을 내려받습니다.</p>
+    <p id="startMsg">오른손·왼손, 손등·손바닥·옆면 등 어느 방향이든 인식합니다.<br>기본은 전면(셀카) 카메라이며 오른쪽 위 ⟲ 전환으로 바꿀 수 있습니다.<br>처음 실행 시 인식 모델(약 8MB)을 내려받습니다.</p>
   </div>
 </div>
 
 <section id="counts">
-  <div class="card ok"><span>정상 👍</span><b id="cOk">0</b></div>
-  <div class="card ng"><span>불량 👎</span><b id="cNg">0</b></div>
+  <div class="card ok"><span>정상</span><b id="cOk">0</b></div>
+  <div class="card ng"><span>불량</span><b id="cNg">0</b></div>
+  <div class="card"><span>합계</span><b id="cTot">0</b></div>
+  <div class="card"><span>불량률</span><b id="cRate">0%</b></div>
 </section>
-<div id="stats">
-  <span>합계 <strong id="cTot">0</strong></span>
-  <span>불량률 <strong id="cRate">0.0%</strong></span>
-  <span>최근 <strong id="cLast">-</strong></span>
-</div>
 
 <section id="actions">
   <button class="mOk" id="mOk">+정상</button>
   <button class="mNg" id="mNg">+불량</button>
   <button class="ghost" id="undo">되돌리기</button>
-  <button class="ghost" id="flip">카메라 전환</button>
+  <button class="ghost" id="openLog">기록</button>
+  <button class="ghost" id="openSet">설정</button>
 </section>
 
-<details open>
-  <summary>검사 기록</summary>
-  <div class="body">
-    <ul id="log"></ul>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
-      <button class="ghost" id="csv">CSV 저장</button>
-      <button class="ghost" id="reset">초기화</button>
-    </div>
-  </div>
-</details>
+<section class="sheet" id="sheetLog" aria-label="검사 기록">
+  <div class="sheetHead"><h2>검사 기록</h2><button class="ghost" id="csv">CSV 저장</button><button class="ghost" id="reset">초기화</button><button class="icon" data-close>닫기</button></div>
+  <ul id="log"></ul>
+</section>
 
-<details>
-  <summary>설정</summary>
-  <div class="body">
-    <label>검사자 <input id="sInspector" placeholder="예: 홍길동"></label>
-    <label>라인 / 공정 <input id="sLine" placeholder="예: 2라인 최종검사"></label>
-    <label>LOT 번호 <input id="sLot" placeholder="예: L20261219-01"></label>
-    <label>유지 시간: <b id="vHold">0.6</b>초 (이 시간 동안 같은 손동작이 유지돼야 카운트)
-      <input id="sHold" type="range" min="0.2" max="2" step="0.1" value="0.6"></label>
-    <label>인식 신뢰도 기준: <b id="vConf">0.70</b>
-      <input id="sConf" type="range" min="0.4" max="0.95" step="0.05" value="0.7"></label>
-    <label>소리 / 진동
-      <select id="sFeedback"><option value="both">소리 + 진동</option><option value="sound">소리만</option><option value="vibrate">진동만</option><option value="none">끔</option></select></label>
-    <p class="hint">한 번 카운트된 뒤에는 손을 내리거나 손동작을 풀어야 다음 카운트가 됩니다(중복 방지).<br>✌️ 취소 제스처는 실수 방지를 위해 유지 시간의 1.5배(최소 1초)가 필요합니다. 취소된 기록은 CSV에 '취소됨'으로 남습니다.</p>
-  </div>
-</details>
+<section class="sheet" id="sheetSet" aria-label="설정">
+  <div class="sheetHead"><h2>설정</h2><button class="icon" data-close>닫기</button></div>
+  <label>검사자 <input id="sInspector" placeholder="예: 홍길동"></label>
+  <label>라인 / 공정 <input id="sLine" placeholder="예: 2라인 최종검사"></label>
+  <label>LOT 번호 <input id="sLot" placeholder="예: L20261219-01"></label>
+  <label>유지 시간: <b id="vHold">0.6</b>초 (같은 손동작을 이 시간 동안 유지해야 카운트)
+    <input id="sHold" type="range" min="0.2" max="2" step="0.1" value="0.6"></label>
+  <label>👌 판정 거리: <b id="vPinch">0.35</b> (엄지·검지 끝 거리 ÷ 손바닥 길이, 클수록 관대)
+    <input id="sPinch" type="range" min="0.15" max="0.6" step="0.05" value="0.35"></label>
+  <label>소리 / 진동
+    <select id="sFeedback"><option value="both">소리 + 진동</option><option value="sound">소리만</option><option value="vibrate">진동만</option><option value="none">끔</option></select></label>
+  <label><input id="sDebug" type="checkbox">인식 디버그 정보 표시 (손가락 굽힘 각도 등)</label>
+  <p class="hint">한 번 카운트된 뒤에는 손을 내리거나 손동작을 풀어야 다음 카운트가 됩니다.<br>🖐 취소는 실수 방지를 위해 유지 시간의 1.5배(최소 1초)가 필요하고, 취소된 기록은 CSV에 '취소됨'으로 남습니다.<br>두 손이 서로 다른 동작을 하면 판정하지 않습니다.</p>
+</section>
 
 <div id="modal"><div><p id="mText"></p><footer><button class="ghost" id="mNo">취소</button><button class="primary" id="mYes">확인</button></footer></div></div>
 
 <script type="module">
-import { GestureRecognizer, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { HandLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 const $ = id => document.getElementById(id);
 const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
 const KEY = "qc-gesture-counter-v1";
 
 // ---------- 상태 ----------
-let state = { log: [], settings: { inspector:"", line:"", lot:"", hold:0.6, conf:0.7, feedback:"both" } };
+let state = { log: [], undone: [], settings: { inspector:"", line:"", lot:"", hold:0.6, pinch:0.35, feedback:"both", debug:false } };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = { ...state, ...s, settings:{...state.settings, ...s.settings} }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
-let recognizer = null, stream = null, facing = "environment", running = false, lastVideoTime = -1;
-// 판정 상태머신: idle → holding(후보 유지 중) → locked(카운트 후 손동작 해제 대기)
+let landmarker = null, stream = null, facing = state.settings.facing || "user", running = false, lastVideoTime = -1;
+// 판정 상태머신: idle → (같은 동작 유지) → 카운트 → locked(손동작 해제 대기)
 let phase = "idle", cand = null, candSince = 0, releaseSince = 0, lockMsg = "";
+
+// ---------- 제스처 판정 (360° · 오른손/왼손 · 손등/손바닥/옆면 무관) ----------
+// 카메라 기준 2D 좌표가 아니라 MediaPipe가 추정한 손 자체의 3D 좌표(월드 좌표, 미터 단위)만 사용.
+// 관절 각도와 '손 크기 대비 거리'는 손을 어느 방향으로 돌려도, 어느 손이어도 값이 같으므로 회전·좌우에 불변.
+// 손가락마다 서로 다른 3가지 단서로 투표(2표 이상)해, 비스듬한 각도에서 한 단서가 틀려도 판정이 유지되게 함.
+const T = { extAng: 60, foldAng: 95, extRatio: 1.2, foldRatio: 1.0, extPalm: 1.05, foldPalm: 0.8, thumbOut: 0.5, openPinch: 0.65 };
+const sub = (a, b) => [a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)];
+const len = v => Math.hypot(v[0], v[1], v[2]);
+const dist = (a, b) => len(sub(a, b));
+function bendDeg(a, b, c) { // a→b 와 b→c 사이 꺾인 각도 (0 = 일직선)
+  const u = sub(b, a), v = sub(c, b), d = len(u) * len(v);
+  if (!d) return 0;
+  return Math.acos(Math.max(-1, Math.min(1, (u[0]*v[0] + u[1]*v[1] + u[2]*v[2]) / d))) * 180 / Math.PI;
+}
+const FINGERS = [["검지", 5], ["중지", 9], ["약지", 13], ["소지", 17]];
+function classify(p) {
+  // 손 크기: 여러 뼈 길이의 평균 → 한쪽이 가려져도 안정적
+  const palm = (dist(p[0], p[5]) + dist(p[0], p[9]) + dist(p[0], p[17]) + dist(p[5], p[17]) * 1.3) / 4 || 1;
+  const ctr = [0, 5, 9, 13, 17].reduce((c, i) => ({ x: c.x + p[i].x / 5, y: c.y + p[i].y / 5, z: c.z + (p[i].z || 0) / 5 }), { x: 0, y: 0, z: 0 });
+  const f = FINGERS.map(([name, m]) => {
+    const curl = bendDeg(p[m], p[m+1], p[m+2]) + bendDeg(p[m+1], p[m+2], p[m+3]);   // 1) 마디 굽힘 각도
+    const ratio = dist(p[m+3], p[0]) / (dist(p[m+1], p[0]) || 1);                   // 2) 손목→끝 / 손목→중간마디
+    const toPalm = dist(p[m+3], ctr) / palm;                                         // 3) 끝–손바닥 중심 거리
+    const ev = (curl < T.extAng) + (ratio > T.extRatio) + (toPalm > T.extPalm);
+    const fv = (curl > T.foldAng) + (ratio < T.foldRatio) + (toPalm < T.foldPalm);
+    return { name, curl, ext: ev >= 2, folded: fv >= 2 };
+  });
+  const pinch = dist(p[4], p[8]) / palm;       // 엄지 끝–검지 끝
+  const thumbOut = dist(p[4], p[5]) / palm;    // 엄지 끝–검지 뿌리 (엄지 벌림)
+  const rest = f.slice(1);
+  let g = null;
+  if (pinch < +state.settings.pinch && rest.every(x => !x.folded) && rest.filter(x => x.ext).length >= 2) g = "OK";
+  else if (f.every(x => x.folded)) g = "NG";
+  else if (f.every(x => x.ext) && thumbOut > T.thumbOut && pinch > T.openPinch) g = "UNDO";
+  return { g, f, pinch, thumbOut };
+}
+// 프레임 다수결: 최근 10프레임 중 6프레임 이상 같은 결과일 때만 인정 → 손을 돌리는 순간의 깜빡임 제거
+const hist = [];
+function smooth(x) {
+  hist.push(x); if (hist.length > 10) hist.shift();
+  const c = {}; for (const h of hist) c[h] = (c[h] || 0) + 1;
+  const [best, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+  return n >= 6 ? best : "none";
+}
 
 // ---------- 화면 갱신 ----------
 function render() {
   const ok = state.log.filter(r => r.result === "OK").length;
   const ng = state.log.length - ok;
   $("cOk").textContent = ok; $("cNg").textContent = ng; $("cTot").textContent = state.log.length;
-  $("cRate").textContent = state.log.length ? (ng / state.log.length * 100).toFixed(1) + "%" : "0.0%";
-  const last = state.log[state.log.length - 1];
-  $("cLast").textContent = last ? (last.result === "OK" ? "정상" : "불량") : "-";
-  $("log").innerHTML = state.log.slice(-100).reverse().map(r =>
-    `<li><span class="${r.result === "OK" ? "tOk" : "tNg"}">#${r.no} ${r.result === "OK" ? "정상" : "불량"}</span><span>${r.time.slice(11)} · ${r.source === "gesture" ? "제스처" : "수동"}</span></li>`
+  $("cRate").textContent = state.log.length ? (ng / state.log.length * 100).toFixed(1) + "%" : "0%";
+  $("log").innerHTML = state.log.slice(-300).reverse().map(r =>
+    `<li><span class="${r.result === "OK" ? "tOk" : "tNg"}">#${r.no} ${r.result === "OK" ? "정상" : "불량"}</span><span>${r.time.slice(11)} · ${r.source === "gesture" ? "제스처" + (r.hand ? "(" + r.hand + ")" : "") : "수동"}</span></li>`
   ).join("") || `<li class="hint">아직 기록이 없습니다.</li>`;
 }
 function loadSettings() {
   const s = state.settings;
   $("sInspector").value = s.inspector; $("sLine").value = s.line; $("sLot").value = s.lot;
   $("sHold").value = s.hold; $("vHold").textContent = (+s.hold).toFixed(1);
-  $("sConf").value = s.conf; $("vConf").textContent = (+s.conf).toFixed(2);
-  $("sFeedback").value = s.feedback;
+  $("sPinch").value = s.pinch; $("vPinch").textContent = (+s.pinch).toFixed(2);
+  $("sFeedback").value = s.feedback; $("sDebug").checked = !!s.debug;
+  $("dbg").style.display = s.debug ? "block" : "none";
 }
 function setStatus(t, live) { $("status").textContent = t; $("status").classList.toggle("live", !!live); }
 
-// ---------- 카운트 ----------
+// ---------- 카운트 / 취소 ----------
 function localStamp(d = new Date()) {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
-function count(result, source, score) {
+function count(result, source, hand) {
   const s = state.settings;
-  state.log.push({ no: state.log.length + 1, time: localStamp(), result, source, score: score ? +score.toFixed(3) : "", inspector: s.inspector, line: s.line, lot: s.lot });
+  state.log.push({ no: state.log.length + 1, time: localStamp(), result, source, hand: hand || "", inspector: s.inspector, line: s.line, lot: s.lot });
   save(); render(); feedback(result);
 }
 function undoLast(source) {
   const r = state.log.pop();
   if (!r) return null;
-  // 감사 추적용으로 취소 이력은 별도 보관
   (state.undone ||= []).push({ ...r, undoneAt: localStamp(), undoneBy: source });
   save(); render(); feedback("UNDO");
   return r;
 }
 let audioCtx;
-function feedback(result) {
-  const f = state.settings.feedback;
-  const fl = $("flash");
-  fl.style.background = result === "OK" ? "rgba(0,160,90,.45)" : result === "NG" ? "rgba(230,38,31,.5)" : "rgba(255,180,0,.5)";
-  if (result === "UNDO") {
-    fl.style.opacity = 1; setTimeout(() => fl.style.opacity = 0, 250);
-    if ((f === "both" || f === "vibrate") && navigator.vibrate) navigator.vibrate([40, 40, 40, 40, 40]);
-    if (f === "both" || f === "sound") beep(600, "triangle", 0), beep(450, "triangle", 0.15);
-    return;
-  }
-  fl.style.opacity = 1; setTimeout(() => fl.style.opacity = 0, 250);
-  if ((f === "both" || f === "vibrate") && navigator.vibrate) navigator.vibrate(result === "OK" ? 60 : [80, 60, 80]);
-  if (f === "both" || f === "sound") beep(result === "OK" ? 880 : 300, result === "OK" ? "sine" : "square", 0);
-}
 function beep(freq, type, delay) {
   try {
     audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -199,18 +229,34 @@ function beep(freq, type, delay) {
     o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.2);
   } catch {}
 }
+function feedback(result) {
+  const f = state.settings.feedback, fl = $("flash");
+  fl.style.background = { OK: "rgba(0,160,90,.45)", NG: "rgba(230,38,31,.5)", UNDO: "rgba(255,180,0,.5)" }[result];
+  fl.style.opacity = 1; setTimeout(() => fl.style.opacity = 0, 250);
+  const vib = f === "both" || f === "vibrate", snd = f === "both" || f === "sound";
+  if (vib && navigator.vibrate) navigator.vibrate({ OK: 60, NG: [80, 60, 80], UNDO: [40, 40, 40, 40, 40] }[result]);
+  if (snd) {
+    if (result === "OK") beep(880, "sine", 0);
+    else if (result === "NG") beep(300, "square", 0);
+    else { beep(600, "triangle", 0); beep(450, "triangle", 0.15); }
+  }
+}
 
 // ---------- 모델 & 카메라 ----------
 async function loadModel() {
   setStatus("모델 로딩…");
   const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task", delegate: d }, runningMode: "VIDEO", numHands: 1 });
-  try { recognizer = await GestureRecognizer.createFromOptions(files, opts("GPU")); }
-  catch { recognizer = await GestureRecognizer.createFromOptions(files, opts("CPU")); }
+  const opts = d => ({
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: d },
+    runningMode: "VIDEO", numHands: 2,
+    minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4
+  });
+  try { landmarker = await HandLandmarker.createFromOptions(files, opts("GPU")); }
+  catch { landmarker = await HandLandmarker.createFromOptions(files, opts("CPU")); }
 }
 async function startCamera() {
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   video.srcObject = stream; await video.play();
   const m = facing === "user"; video.classList.toggle("mirror", m); canvas.classList.toggle("mirror", m);
 }
@@ -222,74 +268,99 @@ $("btnStart").addEventListener("click", async () => {
   $("btnStart").disabled = true;
   try {
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error("https");
-    if (!recognizer) await loadModel();
+    if (!landmarker) await loadModel();
     await startCamera(); keepAwake();
     $("start").style.display = "none"; running = true; setStatus("검사 중", true);
     requestAnimationFrame(loop);
   } catch (e) {
     $("btnStart").disabled = false; setStatus("오류");
     $("startMsg").innerHTML = e.message === "https"
-      ? "카메라는 <b>https 주소</b>에서만 켜집니다. 안내에 따라 웹에 올린 주소로 열어 주세요."
+      ? "카메라는 <b>https 주소</b>에서만 켜집니다."
       : (e.name === "NotAllowedError" ? "카메라 권한이 거부되었습니다. 브라우저 설정에서 카메라를 허용해 주세요." : "시작하지 못했습니다: " + (e.message || e));
   }
 });
 $("flip").addEventListener("click", async () => {
-  facing = facing === "environment" ? "user" : "environment";
+  facing = facing === "environment" ? "user" : "environment"; state.settings.facing = facing; save();
   if (running) { try { await startCamera(); } catch {} }
 });
 
 // ---------- 인식 루프 ----------
-const LABEL = { Thumb_Up: ["OK", "👍 정상"], Thumb_Down: ["NG", "👎 불량"], Victory: ["UNDO", "✌️ 취소"] };
+const NAME = { OK: "👌 정상", NG: "✊ 불량", UNDO: "🖐 취소" };
+const COLOR = { OK: "#00d27a", NG: "#ff4d46", UNDO: "#ffb400" };
+let du, lastHand = "";
 function loop() {
   if (!running) return;
   if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
     const now = performance.now();
-    const res = recognizer.recognizeForVideo(video, now);
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    const res = landmarker.detectForVideo(video, now);
+    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const du = new DrawingUtils(ctx);
-    for (const lm of res.landmarks || []) {
-      du.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, { color: "#ffb400", lineWidth: 4 });
-      du.drawLandmarks(lm, { color: "#ffffff", lineWidth: 1, radius: 3 });
+    du ??= new DrawingUtils(ctx);
+
+    const hands = (res.landmarks || []).map((lm, i) => {
+      const world = res.worldLandmarks?.[i]?.length === 21 ? res.worldLandmarks[i] : lm;
+      const c = classify(world);
+      // MediaPipe는 좌우반전(셀카) 영상을 가정하므로, 반전되지 않은 카메라 영상에서는 좌우 라벨을 바꿔 표시
+      const raw = res.handednesses?.[i]?.[0]?.categoryName;
+      const hand = raw === "Left" ? "오른손" : raw === "Right" ? "왼손" : "";
+      du.drawConnectors(lm, HandLandmarker.HAND_CONNECTIONS, { color: c.g ? COLOR[c.g] : "#ffffff", lineWidth: 5 });
+      du.drawLandmarks(lm, { color: "#ffffff", fillColor: c.g ? COLOR[c.g] : "#888", lineWidth: 1, radius: 4 });
+      return { ...c, hand };
+    });
+
+    const found = hands.filter(h => h.g);
+    const kinds = [...new Set(found.map(h => h.g))];
+    const sm = smooth(kinds.length > 1 ? "CONFLICT" : kinds[0] || "none");
+    const g = ["OK", "NG", "UNDO"].includes(sm) ? sm : null;
+    const who = g ? (found.find(h => h.g === g)?.hand || lastHand) : "";
+    if (who) lastHand = who;
+    step(g, who, now, sm === "CONFLICT", hands.length);
+
+    if (state.settings.debug) {
+      $("dbg").textContent = hands.length ? hands.map(h =>
+        `${h.hand || "손"}: ${h.g ? NAME[h.g] : "-"}\n` +
+        h.f.map(x => `${x.name} ${Math.round(x.curl)}° ${x.ext ? "폄" : x.folded ? "접힘" : "중간"}`).join("\n") +
+        `\n엄지-검지 ${h.pinch.toFixed(2)} 엄지벌림 ${h.thumbOut.toFixed(2)}`).join("\n\n") : "손 없음";
     }
-    const top = res.gestures?.[0]?.[0];
-    const s = state.settings;
-    const g = top && LABEL[top.categoryName] && top.score >= s.conf ? top.categoryName : null;
-    step(g, top?.score || 0, now);
   }
   requestAnimationFrame(loop);
 }
-function step(g, score, now) {
-  const holdMs = s() * 1000;
-  function s() { return +state.settings.hold; }
-  let progress = 0, text = "👍 정상 · 👎 불량 · ✌️ 취소";
+function step(g, hand, now, conflict, nHands) {
+  const holdMs = +state.settings.hold * 1000;
+  let progress = 0, text = nHands ? "손 인식됨 — 👌 정상 · ✊ 불량 · 🖐 취소" : "👌 정상 · ✊ 불량 · 🖐 취소";
   if (phase === "locked") {
-    text = "✔ 기록됨 — 손을 내려 주세요";
-    if (lockMsg) text = lockMsg;
+    text = lockMsg || "✔ 기록됨 — 손동작을 풀어 주세요";
     if (!g || g !== cand) { if (!releaseSince) releaseSince = now; if (now - releaseSince > 400) { phase = "idle"; cand = null; lockMsg = ""; } }
     else releaseSince = 0;
+  } else if (conflict) {
+    cand = null; text = "⚠ 두 손 동작이 달라 판정하지 않습니다";
   } else if (g) {
     if (g !== cand) { cand = g; candSince = now; }
-    const isUndo = LABEL[g][0] === "UNDO";
-    // 취소는 실수로 지워지지 않도록 더 오래 유지해야 함 (최소 1초)
+    const isUndo = g === "UNDO";
     const need = isUndo ? Math.max(holdMs * 1.5, 1000) : holdMs;
     progress = Math.min(1, (now - candSince) / need);
-    text = `${LABEL[g][1]} 인식 중 (${Math.round(score * 100)}%)`;
+    text = `${NAME[g]} 인식 중${hand ? " · " + hand : ""}`;
     if (progress >= 1) {
-      if (isUndo) { const r = undoLast("gesture"); lockMsg = r ? `↩ #${r.no} ${r.result === "OK" ? "정상" : "불량"} 취소됨 — 손을 내려 주세요` : "취소할 기록이 없습니다"; }
-      else { count(LABEL[g][0], "gesture", score); lockMsg = ""; }
+      if (isUndo) {
+        const r = undoLast("gesture");
+        lockMsg = r ? `↩ #${r.no} ${r.result === "OK" ? "정상" : "불량"} 취소됨 — 손을 내려 주세요` : "취소할 기록이 없습니다";
+      } else { count(g, "gesture", hand); lockMsg = `✔ ${NAME[g]} 기록 — 손동작을 풀어 주세요`; }
       phase = "locked"; releaseSince = 0; progress = 1;
     }
-  } else { cand = null; }
+  } else cand = null;
   $("hudTxt").textContent = text;
   $("barFill").style.width = (progress * 100) + "%";
 }
 
-// ---------- 버튼 ----------
+// ---------- 버튼 / 패널 ----------
 $("mOk").addEventListener("click", () => count("OK", "manual"));
 $("mNg").addEventListener("click", () => count("NG", "manual"));
 $("undo").addEventListener("click", () => undoLast("manual"));
+const openSheet = id => { document.querySelectorAll(".sheet").forEach(s => s.classList.toggle("open", s.id === id)); };
+$("openLog").addEventListener("click", () => openSheet("sheetLog"));
+$("openSet").addEventListener("click", () => openSheet("sheetSet"));
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => openSheet(null)));
 function ask(text, yes) {
   $("mText").textContent = text; $("modal").style.display = "flex";
   $("mYes").onclick = () => { $("modal").style.display = "none"; yes(); };
@@ -298,18 +369,24 @@ function ask(text, yes) {
 $("reset").addEventListener("click", () => ask("검사 기록을 모두 지울까요? (CSV로 먼저 저장해 두세요)", () => { state.log = []; state.undone = []; save(); render(); }));
 $("csv").addEventListener("click", () => {
   const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["번호", "시각", "판정", "입력방식", "신뢰도", "검사자", "라인", "LOT", "상태", "취소시각", "취소방식"];
   const how = s => s === "gesture" ? "제스처" : "수동";
-  const row = (r, st) => [r.no, r.time, r.result === "OK" ? "정상" : "불량", how(r.source), r.score, r.inspector, r.line, r.lot, st, r.undoneAt || "", r.undoneBy ? how(r.undoneBy) : ""].map(esc).join(",");
+  const head = ["번호", "시각", "판정", "입력방식", "손", "검사자", "라인", "LOT", "상태", "취소시각", "취소방식"];
+  const row = (r, st) => [r.no, r.time, r.result === "OK" ? "정상" : "불량", how(r.source), r.hand, r.inspector, r.line, r.lot, st, r.undoneAt || "", r.undoneBy ? how(r.undoneBy) : ""].map(esc).join(",");
   const rows = [...state.log.map(r => row(r, "유효")), ...(state.undone || []).map(r => row(r, "취소됨"))];
   const blob = new Blob(["\uFEFF" + [head.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `검사기록_${localStamp().replace(/[: ]/g, "-")}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
-const bind = (id, key, fmt) => $(id).addEventListener("input", e => { state.settings[key] = e.target.value; if (fmt) $(fmt).textContent = (+e.target.value).toFixed(fmt === "vConf" ? 2 : 1); save(); });
+const bind = (id, key, out, digits) => $(id).addEventListener("input", e => {
+  state.settings[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  if (out) $(out).textContent = (+e.target.value).toFixed(digits);
+  if (key === "debug") $("dbg").style.display = e.target.checked ? "block" : "none";
+  save();
+});
 bind("sInspector", "inspector"); bind("sLine", "line"); bind("sLot", "lot");
-bind("sHold", "hold", "vHold"); bind("sConf", "conf", "vConf"); bind("sFeedback", "feedback");
+bind("sHold", "hold", "vHold", 1); bind("sPinch", "pinch", "vPinch", 2);
+bind("sFeedback", "feedback"); bind("sDebug", "debug");
 
 loadSettings(); render();
 </script>
