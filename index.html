@@ -54,7 +54,9 @@ input[type=range]{padding:0}
 input[type=checkbox]{width:auto;margin-right:8px;transform:scale(1.3)}
 #log{list-style:none;margin:0;padding:0;font-size:14px}
 #log li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.tOk{color:var(--ok);font-weight:700}.tNg{color:var(--ng);font-weight:700}
+.tOk{color:var(--ok);font-weight:700}.tNg{color:var(--ng);font-weight:700}.tUndo{color:var(--acc);font-weight:700}
+#log li.gone{color:var(--mute);text-decoration:line-through}
+#logSum{font-size:13px;color:var(--mute);margin:0 0 4px}
 .hint{font-size:13px;color:var(--mute)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
 #modal>div{background:var(--panel);border-radius:16px;padding:18px;max-width:340px;width:100%}
@@ -66,7 +68,7 @@ input[type=checkbox]{width:auto;margin-right:8px;transform:scale(1.3)}
 <body>
 <header>
   <h1>품질검사 제스처 카운터</h1>
-  <span id="status" class="pill">대기 · v3</span>
+  <span id="status" class="pill">대기 · v4</span>
   <button class="icon" id="flip" aria-label="카메라 전환">⟲ 전환</button>
 </header>
 
@@ -102,6 +104,7 @@ input[type=checkbox]{width:auto;margin-right:8px;transform:scale(1.3)}
 
 <section class="sheet" id="sheetLog" aria-label="검사 기록">
   <div class="sheetHead"><h2>검사 기록</h2><button class="ghost" id="csv">CSV 저장</button><button class="ghost" id="reset">초기화</button><button class="icon" data-close>닫기</button></div>
+  <p id="logSum"></p>
   <ul id="log"></ul>
 </section>
 
@@ -192,9 +195,17 @@ function render() {
   const ng = state.log.length - ok;
   $("cOk").textContent = ok; $("cNg").textContent = ng; $("cTot").textContent = state.log.length;
   $("cRate").textContent = state.log.length ? (ng / state.log.length * 100).toFixed(1) + "%" : "0%";
-  $("log").innerHTML = state.log.slice(-300).reverse().map(r =>
-    `<li><span class="${r.result === "OK" ? "tOk" : "tNg"}">#${r.no} ${r.result === "OK" ? "정상" : "불량"}</span><span>${r.time.slice(11)} · ${r.source === "gesture" ? "제스처" + (r.hand ? "(" + r.hand + ")" : "") : "수동"}</span></li>`
-  ).join("") || `<li class="hint">아직 기록이 없습니다.</li>`;
+  const how = (src, hand) => src === "gesture" ? "제스처" + (hand ? "(" + hand + ")" : "") : "수동";
+  const kr = r => r.result === "OK" ? "정상" : "불량";
+  const ev = [
+    ...state.log.map(r => ({ k: r.seq ?? 0, t: r.time, html: `<li><span class="${r.result === "OK" ? "tOk" : "tNg"}">#${r.no} ${kr(r)}</span><span>${r.time.slice(11)} · ${how(r.source, r.hand)}</span></li>` })),
+    ...(state.undone || []).flatMap(r => [
+      { k: r.seq ?? 0, t: r.time, html: `<li class="gone"><span>#${r.no} ${kr(r)}</span><span>${r.time.slice(11)} · ${how(r.source, r.hand)}</span></li>` },
+      { k: r.undoneSeq ?? 0, t: r.undoneAt, html: `<li><span class="tUndo">↩ 취소 #${r.no} ${kr(r)}</span><span>${(r.undoneAt || "").slice(11)} · ${how(r.undoneBy)}</span></li>` }
+    ])
+  ].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : a.k - b.k)).reverse().slice(0, 400);
+  $("log").innerHTML = ev.map(e => e.html).join("") || `<li class="hint">아직 기록이 없습니다.</li>`;
+  $("logSum").textContent = `유효 ${state.log.length}건 · 취소 ${(state.undone || []).length}건`;
 }
 function loadSettings() {
   const s = state.settings;
@@ -211,15 +222,16 @@ function localStamp(d = new Date()) {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
+const nextSeq = () => { state.seq = (state.seq || 0) + 1; return state.seq; };
 function count(result, source, hand) {
   const s = state.settings;
-  state.log.push({ no: state.log.length + 1, time: localStamp(), result, source, hand: hand || "", inspector: s.inspector, line: s.line, lot: s.lot });
+  state.log.push({ no: state.log.length + 1, seq: nextSeq(), time: localStamp(), result, source, hand: hand || "", inspector: s.inspector, line: s.line, lot: s.lot });
   save(); render(); feedback(result);
 }
 function undoLast(source) {
   const r = state.log.pop();
   if (!r) return null;
-  (state.undone ||= []).push({ ...r, undoneAt: localStamp(), undoneBy: source });
+  (state.undone ||= []).push({ ...r, undoneAt: localStamp(), undoneBy: source, undoneSeq: nextSeq() });
   save(); render(); feedback("UNDO");
   return r;
 }
